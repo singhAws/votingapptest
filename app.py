@@ -12,31 +12,31 @@ app = Flask(__name__)
 
 cors = CORS(app, resources={r"/api/*": {"Access-Control-Allow-Origin": "*"}})
 
-cpustressfactor = os.getenv('CPUSTRESSFACTOR', 1)
-memstressfactor = os.getenv('MEMSTRESSFACTOR', 1)
-ddb_aws_region = os.getenv('DDB_AWS_REGION')
-ddb_table_name = os.getenv('DDB_TABLE_NAME', "votingapp-restaurants")
-
-ddb = boto3.resource('dynamodb', region_name=ddb_aws_region)
-ddbtable = ddb.Table(ddb_table_name)
-
-print("The cpustressfactor variable is set to: " + str(cpustressfactor))
-print("The memstressfactor variable is set to: " + str(memstressfactor))
-memeater=[]
-memeater=[0 for i in range(10000)] 
-
-## https://gist.github.com/tott/3895832
-def f(x):
-    for x in range(1000000 * int(cpustressfactor)):
-        x*x
-
-def readvote(restaurant):
-    response = ddbtable.get_item(Key={'name': restaurant})
-    # this is required to convert decimal to integer 
-    normilized_response = json.dumps(response)
-    json_response = json.loads(normilized_response)
-    votes = json_response["Item"]["restaurantcount"]
-    return str(votes)
+    cpustressfactor = os.getenv('CPUSTRESSFACTOR', 1)
+    memstressfactor = os.getenv('MEMSTRESSFACTOR', 1)
+    ddb_aws_region = os.getenv('DDB_AWS_REGION')
+    ddb_table_name = os.getenv('DDB_TABLE_NAME', "votingapp-restaurants")
+    
+    ddb = boto3.resource('dynamodb', region_name=ddb_aws_region)
+    ddbtable = ddb.Table(ddb_table_name)
+    
+    print("The cpustressfactor variable is set to: " + str(cpustressfactor))
+    print("The memstressfactor variable is set to: " + str(memstressfactor))
+    memeater=[]
+    memeater=[0 for i in range(10000)] 
+    
+    ## https://gist.github.com/tott/3895832
+    def f(x):
+        for x in range(1000000 * int(cpustressfactor)):
+            x*x
+    
+    def readvote(restaurant):
+        response = ddbtable.get_item(Key={'name': restaurant})
+        # this is required to convert decimal to integer 
+        normilized_response = json.dumps(response)
+        json_response = json.loads(normilized_response)
+        votes = json_response["Item"]["restaurantcount"]
+        return str(votes)
 
 def updatevote(restaurant, votes):
     ddbtable.update_item(
